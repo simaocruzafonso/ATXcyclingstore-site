@@ -1196,7 +1196,7 @@
                 sessionStorage.setItem('gestao_token', data.token);
                 document.getElementById('loginScreen').style.display = 'none';
                 document.getElementById('dashboard').classList.add('visible');
-                sincronizarESilencioso().then(() => { carregar(); carregarVagas(); });
+                abrirESincronizar();
             } catch {
                 errEl.textContent = 'Erro de ligação ao servidor.';
                 errEl.style.display = 'block';
@@ -1214,7 +1214,7 @@
         if (getGestaoToken()) {
             document.getElementById('loginScreen').style.display = 'none';
             document.getElementById('dashboard').classList.add('visible');
-            sincronizarESilencioso().then(() => { carregar(); carregarVagas(); });
+            abrirESincronizar();
         }
 
         document.getElementById('passwordInput').addEventListener('keydown', e => {
@@ -1367,13 +1367,23 @@
             }
         }
 
+        // mostra logo as marcações; só volta a carregar se a sincronização apagar alguma
+        function abrirESincronizar() {
+            carregar();
+            carregarVagas();
+            sincronizarESilencioso().then(eliminadas => {
+                if (eliminadas > 0) { carregar(); carregarVagas(); }
+            });
+        }
+
         async function sincronizarESilencioso() {
             try {
-                await fetch(`${API_URL}/api/gestao/sync-calendar/`, {
+                const res = await fetch(`${API_URL}/api/gestao/sync-calendar/`, {
                     method: 'POST',
                     headers: { "X-Gestao-Token": getGestaoToken() }
                 });
-            } catch { /* ignora erros silenciosos */ }
+                return res.ok ? (await res.json()).eliminadas : 0;
+            } catch { return 0; /* ignora erros silenciosos */ }
         }
 
         async function sincronizar() {

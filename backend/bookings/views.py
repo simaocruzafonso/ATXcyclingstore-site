@@ -382,11 +382,7 @@ class GestaoEditarBookingView(APIView):
                 service = build("calendar", "v3", credentials=creds)
                 CALENDAR_ID = "5db8c4f296ebc5df58acb2195ea703f01106e91a59660d47650ab2ce0c8afb30@group.calendar.google.com"
 
-                if booking.event_id:
-                    try:
-                        service.events().delete(calendarId=CALENDAR_ID, eventId=booking.event_id).execute()
-                    except Exception:
-                        pass
+                evento_antigo = booking.event_id
 
                 data_str = booking.data.isoformat()
                 slot = Booking.objects.filter(data=booking.data).exclude(pk=booking.pk).count()
@@ -401,6 +397,12 @@ class GestaoEditarBookingView(APIView):
                 novo_evento = service.events().insert(calendarId=CALENDAR_ID, body=event).execute()
                 booking.event_id = novo_evento["id"]
                 booking.save(update_fields=["event_id"])
+                # o evento antigo só sai depois de o novo estar guardado
+                if evento_antigo:
+                    try:
+                        service.events().delete(calendarId=CALENDAR_ID, eventId=evento_antigo).execute()
+                    except Exception as e:
+                        print("ERRO Calendar ao apagar evento antigo:", evento_antigo, e)
             except Exception as e:
                 print("ERRO Calendar ao editar:", e)
 
