@@ -191,7 +191,7 @@ class TrackingByNumeroView(APIView):
         booking = get_object_or_404(Booking, numero_pedido=numero.upper())
         return Response({
             "numero_pedido": booking.numero_pedido,
-            "nome": booking.nome,
+            "nome": "",  # sem nome: o número de pedido é sequencial e adivinhável
             "estado": booking.estado,
             "estado_label": booking.get_estado_display(),
             "data": booking.data.isoformat(),
