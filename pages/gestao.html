@@ -1412,6 +1412,12 @@
             renderBookings();
         }
 
+        // o texto escrito por clientes é mostrado como texto, nunca interpretado como HTML
+        function esc(v) {
+            return String(v ?? '').replace(/[&<>"']/g, c =>
+                ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         function renderBookings() {
             const grid = document.getElementById('bookingsGrid');
             grid.innerHTML = '';
@@ -1462,9 +1468,9 @@
             <div style="font-size:12px;color:#555;margin-top:4px">${data}</div>
           </div>
           <div>
-            <div class="booking-nome">${b.nome}</div>
-            <div class="booking-email">${b.email}</div>
-            ${servico ? `<div style="font-size:12px;color:#0077cc;margin-top:3px">${servico}</div>` : ''}
+            <div class="booking-nome">${esc(b.nome)}</div>
+            <div class="booking-email">${esc(b.email)}</div>
+            ${servico ? `<div style="font-size:12px;color:#0077cc;margin-top:3px">${esc(servico)}</div>` : ''}
           </div>
           <div style="font-size:13px;color:#777">${b.estado_label}</div>
           <div>
@@ -1487,11 +1493,11 @@
             <button class="expand-btn" id="exp-${b.id}" onclick="toggleDetalhe(${b.id})" title="Ver detalhes">›</button>
           </div>
           <div class="booking-detail" id="det-${b.id}">
-            ${bicicleta ? `<div class="detail-item"><span class="detail-label">Bicicleta</span><span class="detail-value">${bicicleta}</span></div>` : ''}
-            ${servico ? `<div class="detail-item"><span class="detail-label">Serviço</span><span class="detail-value">${servico}</span></div>` : ''}
-            <div class="detail-item"><span class="detail-label">Mensagem do cliente</span><span class="detail-value">${textoMsg}</span></div>
-            <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">${b.email}</span></div>
-            ${b.telefone ? `<div class="detail-item"><span class="detail-label">Telefone</span><span class="detail-value">${b.telefone}</span></div>` : ''}
+            ${bicicleta ? `<div class="detail-item"><span class="detail-label">Bicicleta</span><span class="detail-value">${esc(bicicleta)}</span></div>` : ''}
+            ${servico ? `<div class="detail-item"><span class="detail-label">Serviço</span><span class="detail-value">${esc(servico)}</span></div>` : ''}
+            <div class="detail-item"><span class="detail-label">Mensagem do cliente</span><span class="detail-value">${esc(textoMsg)}</span></div>
+            <div class="detail-item"><span class="detail-label">Email</span><span class="detail-value">${esc(b.email)}</span></div>
+            ${b.telefone ? `<div class="detail-item"><span class="detail-label">Telefone</span><span class="detail-value">${esc(b.telefone)}</span></div>` : ''}
             <button class="diag-btn" onclick="abrirModal(${b.id})">
               <i class="bi bi-clipboard2-pulse"></i> Enviar Diagnóstico
             </button>
@@ -1708,15 +1714,15 @@ ATXcyclingstore`;
             const email = document.getElementById('nmEmail').value;
             const tel = document.getElementById('nmTelefone').value;
             document.getElementById('nmResumo').innerHTML = `
-            <p><strong>Serviço:</strong> ${servico}</p>
-            <p><strong>Bicicleta:</strong> ${bike}</p>
+            <p><strong>Serviço:</strong> ${esc(servico)}</p>
+            <p><strong>Bicicleta:</strong> ${esc(bike)}</p>
             <p><strong>Dia:</strong> ${nmDiaEscolhido.label}</p>
             <p><strong>Entrega prevista:</strong> ${nmDiaEscolhido.entrega}</p>
-            <p><strong>Observações:</strong> ${msg}</p>
+            <p><strong>Observações:</strong> ${esc(msg)}</p>
             <hr style="border-color:#2a2a2a;margin:14px 0">
-            <p><strong>Nome:</strong> ${nome}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Telefone:</strong> ${tel}</p>
+            <p><strong>Nome:</strong> ${esc(nome)}</p>
+            <p><strong>Email:</strong> ${esc(email)}</p>
+            <p><strong>Telefone:</strong> ${esc(tel)}</p>
         `;
         }
 
@@ -1884,7 +1890,7 @@ ATXcyclingstore`;
                     lista.forEach(c => {
                         const item = document.createElement('div');
                         item.style.cssText = 'padding:10px 14px;cursor:pointer;border-bottom:1px solid #222;font-size:13px';
-                        item.innerHTML = `<span style="color:white;font-weight:500">${c.nome}</span> <span style="color:#666;font-size:12px">${c.email}</span>`;
+                        item.innerHTML = `<span style="color:white;font-weight:500">${esc(c.nome)}</span> <span style="color:#666;font-size:12px">${esc(c.email)}</span>`;
                         item.addEventListener('mousedown', () => {
                             document.getElementById('nmNome').value = c.nome;
                             document.getElementById('nmEmail').value = c.email;
