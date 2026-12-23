@@ -432,6 +432,7 @@ class SyncCalendarView(APIView):
         if not check_gestao_auth(request):
             return Response({"error": "Não autorizado"}, status=401)
 
+        # pede os eventos em bloco; na dúvida não se apaga nada
         try:
             google_creds = json.loads(os.environ["GOOGLE_CREDENTIALS"])
             creds = service_account.Credentials.from_service_account_info(
@@ -439,25 +440,32 @@ class SyncCalendarView(APIView):
                 scopes=["https://www.googleapis.com/auth/calendar"]
             )
             service = build("calendar", "v3", credentials=creds)
-        except Exception as e:
-            return Response({"error": f"Erro ao ligar ao Calendar: {e}"}, status=500)
 
-        calendar_id = "5db8c4f296ebc5df58acb2195ea703f01106e91a59660d47650ab2ce0c8afb30@group.calendar.google.com"
-        bookings = Booking.objects.exclude(event_id__isnull=True).exclude(event_id="")
-        eliminadas = 0
-
-        for booking in bookings:
-            try:
-                event = service.events().get(
-                    calendarId=calendar_id,
-                    eventId=booking.event_id
+            cancelados = set()
+            pagina = None
+            while True:
+                resposta = service.events().list(
+                    calendarId="5db8c4f296ebc5df58acb2195ea703f01106e91a59660d47650ab2ce0c8afb30@group.calendar.google.com",
+                    showDeleted=True,
+                    singleEvents=True,
+                    maxResults=2500,
+                    pageToken=pagina,
                 ).execute()
-                if event.get("status") == "cancelled":
-                    booking.delete()
-                    eliminadas += 1
-            except Exception:
-                booking.delete()
-                eliminadas += 1
+                cancelados.update(
+                    e["id"] for e in resposta.get("items", []) if e.get("status") == "cancelled"
+                )
+                pagina = resposta.get("nextPageToken")
+                if not pagina:
+                    break
+        except Exception as e:
+            print("ERRO Calendar ao sincronizar:", e)
+            return Response({"error": "Não foi possível ler o Calendar. Nada foi apagado."}, status=502)
+
+        eliminadas = 0
+        for booking in Booking.objects.filter(event_id__in=cancelados):
+            booking.event_id = None  # o evento já não existe, o sinal não o tenta apagar outra vez
+            booking.delete()
+            eliminadas += 1
 
         return Response({"sincronizado": True, "eliminadas": eliminadas})
 
