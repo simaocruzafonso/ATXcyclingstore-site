@@ -3,6 +3,9 @@ import os
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.core import signing
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
 from django.utils.encoding import force_bytes, force_str
 from rest_framework.views import APIView
@@ -15,8 +18,12 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from .models import Cliente, Booking
 from .views import _entrega, check_gestao_auth, _GESTAO_SESSION_SALT
 from .signals import _resend_send
+from .utils import anonimizar_evento
 
 FRONTEND_URL = os.environ.get("FRONTEND_URL", "https://atxcyclingstore.vercel.app")
+
+
+NOME_ANONIMO = 'Cliente eliminado'
 
 
 class LoginRateThrottle(AnonRateThrottle):
@@ -49,7 +56,7 @@ class RegisterView(APIView):
         email    = request.data.get('email', '').strip().lower()
         password = request.data.get('password', '')
         telefone = request.data.get('telefone', '').strip()
-        aceita_sms = request.data.get('aceita_sms', True)
+        aceita_sms = request.data.get('aceita_sms', False)
 
         if not all([nome, email, password, telefone]):
             return Response({'error': 'Todos os campos são obrigatórios.'}, status=400)
@@ -208,7 +215,32 @@ class DeleteAccountView(APIView):
 
     def delete(self, request):
         user = request.user
-        user.delete()
+        do_cliente = Q(user=user)
+        if user.email:
+            do_cliente |= Q(email__iexact=user.email)
+        marcacoes = Booking.objects.filter(do_cliente)
+
+        em_aberto = (
+            Q(estado__in=['recebida', 'diagnostico', 'reparacao', 'pronta'])
+            | (Q(data__gte=timezone.localdate()) & ~Q(estado='entregue'))
+        )
+        if marcacoes.filter(em_aberto).exists():
+            return Response(
+                {'error': 'Tens uma marcação em curso. Cancela-a ou contacta a loja antes de eliminar a conta.'},
+                status=400,
+            )
+
+        with transaction.atomic():
+            ids = list(marcacoes.values_list('id', flat=True))
+            eventos = list(marcacoes.exclude(event_id__isnull=True).exclude(event_id='')
+                           .values_list('event_id', flat=True))
+            Booking.objects.filter(id__in=ids).update(
+                nome=NOME_ANONIMO, email='', telefone='', mensagem='')
+            user.delete()
+
+        for event_id in eventos:
+            anonimizar_evento(event_id, NOME_ANONIMO)
+
         return Response({'message': 'Conta eliminada com sucesso.'})
 
 

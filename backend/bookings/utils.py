@@ -46,3 +46,19 @@ def create_calendar_event(booking):
 
     booking.event_id = event["id"]
     booking.save(update_fields=["event_id"])
+
+
+def anonimizar_evento(event_id, nome):
+    """Retira os dados pessoais de um evento do Calendar. Uma falha fica só no log."""
+    try:
+        creds = service_account.Credentials.from_service_account_info(
+            json.loads(os.environ["GOOGLE_CREDENTIALS"]),
+            scopes=["https://www.googleapis.com/auth/calendar"]
+        )
+        build("calendar", "v3", credentials=creds).events().patch(
+            calendarId="5db8c4f296ebc5df58acb2195ea703f01106e91a59660d47650ab2ce0c8afb30@group.calendar.google.com",
+            eventId=event_id,
+            body={"summary": f"Marcação — {nome}", "description": ""},
+        ).execute()
+    except Exception as e:
+        print("ERRO Calendar ao anonimizar:", event_id, e)

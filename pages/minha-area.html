@@ -373,7 +373,10 @@
                 method: 'DELETE',
                 headers: { 'Authorization': `Bearer ${token}` },
             });
-            if (!res.ok) throw new Error('Erro ao eliminar conta.');
+            if (!res.ok) {
+                const data = await res.json().catch(() => ({}));
+                throw new Error(data.error || 'Erro ao eliminar conta.');
+            }
             sair();
         } catch (e) {
             fecharModalEliminar();
@@ -514,7 +517,7 @@
                 <div class="marcacao-top">
                     <div class="marcacao-info">
                         <p class="marcacao-numero">${m.numero_pedido}</p>
-                        <p class="marcacao-servico">${m.servico || 'Serviço de bicicleta'}</p>
+                        <p class="marcacao-servico">${(m.servico || 'Serviço de bicicleta').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</p>
                         <p class="marcacao-data">Entrega prevista: ${m.entrega_prevista}</p>
                     </div>
                     <div class="marcacao-right">
