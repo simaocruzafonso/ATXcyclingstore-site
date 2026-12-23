@@ -18,3 +18,4 @@ backend/credentials.json
 
 # PyCharm
 .idea/
+backend/db.sqlite3
