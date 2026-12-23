@@ -317,7 +317,7 @@
 
         <div class="search-box">
             <input type="text" id="inputNumero" placeholder="ATX-2025-0001" autocomplete="off">
-            <button onclick="pesquisar()">Pesquisar</button>
+            <button id="btnPesquisar" onclick="comCarregamento(this, 'A pesquisar...', pesquisar)">Pesquisar</button>
         </div>
         <p class="error-msg" id="errorMsg">Pedido não encontrado. Verifica o número e tenta novamente.</p>
 
@@ -435,7 +435,7 @@
     }
 
     document.getElementById('inputNumero').addEventListener('keydown', e => {
-        if (e.key === 'Enter') pesquisar();
+        if (e.key === 'Enter') document.getElementById('btnPesquisar').click();
     });
 
     carregarPorToken();

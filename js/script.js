@@ -2,6 +2,20 @@ const API_URL = (window.location.hostname === 'localhost' || window.location.hos
     ? 'http://localhost:8000'
     : 'https://atxcyclingstore.onrender.com';
 
+// enquanto a ação corre, o botão mostra o que está a fazer e não aceita mais cliques
+async function comCarregamento(botao, texto, acao) {
+    if (botao.disabled) return;
+    const original = botao.innerHTML;
+    botao.disabled = true;
+    botao.textContent = texto;
+    try {
+        await acao();
+    } finally {
+        botao.disabled = false;
+        botao.innerHTML = original;
+    }
+}
+
 // Atualizar link de auth na navbar
 (function () {
     const authLink = document.getElementById('navAuthLink');
@@ -303,6 +317,28 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     atualizarEstado();
+
+
+    // link no rodapé para voltar a escolher
+    const gerir = document.createElement("a");
+    gerir.href = "#";
+    gerir.id = "gerir-cookies";
+    gerir.textContent = "Gerir cookies";
+    gerir.addEventListener("click", function (e) {
+        e.preventDefault();
+        document.getElementById("cookie-banner").style.display = "block";
+    });
+
+    const rodape = document.querySelector("footer");
+
+    if (rodape) {
+        rodape.append(rodape.querySelector("a") ? " · " : "", gerir);
+    } else {
+        const linha = document.createElement("p");
+        linha.style.textAlign = "center";
+        linha.appendChild(gerir);
+        document.body.appendChild(linha);
+    }
 
 });
 

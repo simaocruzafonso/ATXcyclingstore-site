@@ -152,7 +152,18 @@
         loadUtilsOnInit: 'https://cdn.jsdelivr.net/npm/intl-tel-input@23/build/js/utils.js',
     });
 
+    const botao = document.querySelector('.btn-auth');
+
+    function aCarregar(ativo) {
+        botao.disabled = ativo;
+        botao.textContent = ativo ? 'A criar conta...' : 'Criar Conta';
+    }
+
+    // ao voltar atrás no browser o botão não pode ficar preso
+    window.addEventListener('pageshow', () => aCarregar(false));
+
     async function registar() {
+        if (botao.disabled) return;
         const nome      = document.getElementById('nome').value.trim();
         const email     = document.getElementById('email').value.trim();
         const password  = document.getElementById('password').value;
@@ -179,6 +190,7 @@
             return;
         }
 
+        aCarregar(true);
         try {
             const res = await fetch(`${API_URL}/api/auth/register/`, {
                 method: 'POST',
@@ -195,6 +207,7 @@
 
             window.location.href = 'minha-area.html';
         } catch (e) {
+            aCarregar(false);
             errEl.textContent = e.message;
             errEl.classList.add('visible');
         }

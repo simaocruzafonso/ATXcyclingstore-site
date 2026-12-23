@@ -291,7 +291,7 @@
                     <label>Password (confirma para guardar alterações)</label>
                     <input type="password" id="perfilPasswordConfirm" autocomplete="current-password">
                 </div>
-                <button class="btn-perfil" onclick="guardarPerfil()">Guardar alterações</button>
+                <button class="btn-perfil" onclick="comCarregamento(this, 'A guardar...', guardarPerfil)">Guardar alterações</button>
                 <p class="perfil-msg" id="perfilMsg"></p>
             </div>
 
@@ -307,7 +307,7 @@
                         <input type="password" id="passNova" autocomplete="new-password">
                     </div>
                 </div>
-                <button class="btn-perfil" onclick="mudarPassword()">Alterar password</button>
+                <button class="btn-perfil" onclick="comCarregamento(this, 'A alterar...', mudarPassword)">Alterar password</button>
                 <p class="perfil-msg" id="passMsg"></p>
             </div>
         </div>
@@ -321,7 +321,7 @@
         <p>Tens a certeza? Os teus dados pessoais serão removidos permanentemente. As marcações existentes ficam registadas na loja mas sem associação à tua conta.</p>
         <div class="modal-actions">
             <button class="btn-cancelar-modal" onclick="fecharModalEliminar()">Cancelar</button>
-            <button class="btn-confirmar-eliminar" onclick="eliminarConta()">Sim, eliminar</button>
+            <button class="btn-confirmar-eliminar" onclick="comCarregamento(this, 'A eliminar...', eliminarConta)">Sim, eliminar</button>
         </div>
     </div>
 </div>
@@ -333,7 +333,7 @@
         <p>Tens a certeza que queres cancelar a marcação <strong id="cancelarNumeroPedido"></strong>? Esta ação não pode ser revertida.</p>
         <div class="modal-actions">
             <button class="btn-cancelar-modal" onclick="fecharModalCancelar()">Voltar</button>
-            <button class="btn-confirmar-eliminar" onclick="confirmarCancelar()">Sim, cancelar marcação</button>
+            <button class="btn-confirmar-eliminar" onclick="comCarregamento(this, 'A cancelar...', confirmarCancelar)">Sim, cancelar marcação</button>
         </div>
     </div>
 </div>

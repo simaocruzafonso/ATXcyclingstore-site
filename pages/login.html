@@ -116,7 +116,18 @@
         history.back();
     }
 
+    const botao = document.querySelector('.btn-auth');
+
+    function aCarregar(ativo) {
+        botao.disabled = ativo;
+        botao.textContent = ativo ? 'A entrar...' : 'Entrar';
+    }
+
+    // ao voltar atrás no browser o botão não pode ficar preso
+    window.addEventListener('pageshow', () => aCarregar(false));
+
     async function entrar() {
+        if (botao.disabled) return;
         const email    = document.getElementById('email').value.trim();
         const password = document.getElementById('password').value;
         const errEl    = document.getElementById('authError');
@@ -128,6 +139,7 @@
             return;
         }
 
+        aCarregar(true);
         try {
             const res = await fetch(`${API_URL}/api/auth/login/`, {
                 method: 'POST',
@@ -145,6 +157,7 @@
             const dest = new URLSearchParams(window.location.search).get('next') || 'minha-area.html';
             window.location.href = dest;
         } catch (e) {
+            aCarregar(false);
             errEl.textContent = e.message;
             errEl.classList.add('visible');
         }
