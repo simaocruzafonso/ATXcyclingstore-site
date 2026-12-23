@@ -192,6 +192,25 @@ document.addEventListener("click", function (e) {
 /* COOKIES */
 document.addEventListener("DOMContentLoaded", function () {
 
+    // quem entra por um link direto (ex.: QR code do registo) também tem de ver o banner
+    if (!document.getElementById("cookie-banner")) {
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="cookie-banner" class="cookie-banner">
+                <div class="cookie-card">
+                    <p class="cookie-text">
+                        Utilizamos cookies essenciais para processar a sua marcação.
+                        Ao aceitar, concorda com a nossa
+                        <a href="/pages/privacy.html" style="color: #0a84ff">Política de Privacidade</a>.
+                    </p>
+                    <div class="cookie-actions">
+                        <button id="cookie-reject" class="cookie-btn-outline">Rejeitar</button>
+                        <button id="cookie-essential" class="cookie-btn-outline">Apenas essenciais</button>
+                        <button id="cookie-accept" class="cookie-btn-primary">Aceitar todos</button>
+                    </div>
+                </div>
+            </div>`);
+    }
+
     const banner = document.getElementById("cookie-banner");
 
     const submitBtn = document.getElementById("submitBtn");
